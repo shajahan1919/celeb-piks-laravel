@@ -1,0 +1,1 @@
+<ul class="entry-meta color-dark-1-fixed"><li>{{ $post->author?->name }}</li><li><i class="regular-clock-circle"></i> {{ $post->reading_time ?: 1 }} min read</li><li><i class="regular-eye"></i> {{ number_format($post->view_count) }}</li></ul>

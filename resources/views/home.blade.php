@@ -1,13 +1,22 @@
 @extends('layouts.frontend')
 
-@section('title', 'CELEBPIKS | Celebrity News, Entertainment & Trending Stories')
+@section('title', \App\Models\SiteSetting::getValue('homepage_meta_title', 'CELEBPIKS | Celebrity News, Entertainment & Trending Stories'))
 
 @section(
     'meta_description',
-    'Latest celebrity news, gossip, entertainment, fashion, technology and trending stories from CELEBPIKS.'
+    \App\Models\SiteSetting::getValue('homepage_meta_description', 'Latest celebrity news, gossip, entertainment, fashion, technology and trending stories from CELEBPIKS.')
 )
 
+@section('canonical', \App\Models\SiteSetting::getValue('homepage_canonical_url') ?: route('home'))
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/celeb-home.css') }}?v=20261205-3">
+@endpush
+@push('scripts')
+<script src="{{ asset('assets/js/celeb-home.js') }}?v=20261205-3" defer></script>
+@endpush
 @section('content')
+<div class="cp-home">
 
     @forelse($sections as $section)
 
@@ -19,6 +28,7 @@
         )
 
     @empty
+    @unless($homepageHasSections)
 
         <section class="space-top-60 space-bottom-60 bg-color-light-1">
 
@@ -64,6 +74,8 @@
 
         </section>
 
+    @endunless
     @endforelse
 
+</div>
 @endsection

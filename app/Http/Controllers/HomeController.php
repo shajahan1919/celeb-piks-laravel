@@ -12,6 +12,9 @@ class HomeController extends Controller
     public function index()
     {
         $navigationCategories = $this->getNavigationCategories();
+        $settings = \App\Models\SiteSetting::class;
+        abort_unless($settings::getValue('homepage_enabled', true), 503);
+        $flags = ['trending'=>'trending','trending_topics'=>'trending','hero_featured'=>'hero','standard_post_grid'=>'news_gossip','banner'=>'banner','celebrity_gallery'=>'celebrity_gallery','lifestyle'=>'lifestyle','lifestyle_grid'=>'lifestyle','technology'=>'technology','tech_multi_column'=>'technology','newsletter'=>'newsletter','instagram'=>'instagram'];
 
         $sections = HomepageSection::query()
             ->where('is_active', true)
@@ -20,6 +23,7 @@ class HomeController extends Controller
                 'subcategory',
                 'tag',
                 'items.post.category',
+                'items.post.subcategory',
                 'items.post.author',
                 'items.post.images',
                 'items.post.tags',
@@ -27,6 +31,7 @@ class HomeController extends Controller
             ->orderBy('sort_order')
             ->get();
 
+        $sections = $sections->filter(fn ($section) => !isset($flags[strtolower($section->section_type)]) || $settings::getValue('homepage_show_'.$flags[strtolower($section->section_type)], true))->values();
         foreach ($sections as $section) {
             $section->resolved_posts = $this->resolvePosts($section);
         }
@@ -34,6 +39,7 @@ class HomeController extends Controller
         return view('home', [
             'navigationCategories' => $navigationCategories,
             'sections' => $sections,
+            'homepageHasSections' => HomepageSection::query()->exists(),
         ]);
     }
 
@@ -113,6 +119,7 @@ class HomeController extends Controller
 
             case 'category':
 
+                if (!$section->category_id) return collect();
                 if ($section->category_id) {
                     $query->where(
                         'category_id',
@@ -124,6 +131,7 @@ class HomeController extends Controller
 
             case 'subcategory':
 
+                if (!$section->subcategory_id) return collect();
                 if ($section->subcategory_id) {
                     $query->where(
                         'subcategory_id',
@@ -135,6 +143,7 @@ class HomeController extends Controller
 
             case 'tag':
 
+                if (!$section->tag_id) return collect();
                 if ($section->tag_id) {
                     $query->whereHas(
                         'tags',

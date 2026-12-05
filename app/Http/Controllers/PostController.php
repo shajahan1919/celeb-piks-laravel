@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\DB;
 
 class PostController extends Controller
 {
-    public function show(string $category, string $slug)
+    public function nested(string $category, string $subcategory, string $slug)
+    {
+        return $this->show($category, $slug, $subcategory);
+    }
+
+    public function show(string $category, string $slug, ?string $subcategory = null)
     {
         $post = Post::query()
             ->with([
@@ -23,9 +28,16 @@ class PostController extends Controller
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->whereHas('category', function ($query) use ($category) {
-                $query->where('slug', $category);
+                $query->where('slug', $category)->where('is_active', true);
             })
             ->firstOrFail();
+
+        if ($subcategory !== null) {
+            abort_unless($post->subcategory && $post->subcategory->is_active && $post->subcategory->slug === $subcategory && $post->subcategory->category_id === $post->category_id, 404);
+        } elseif ($post->subcategory_id) {
+            abort_unless($post->subcategory && $post->subcategory->is_active && $post->subcategory->category_id === $post->category_id, 404);
+            return redirect()->to($post->url, 301);
+        }
 
         DB::table('posts')
             ->where('id', $post->id)
@@ -36,6 +48,7 @@ class PostController extends Controller
         $recentPosts = Post::query()
             ->with([
                 'category',
+                'subcategory',
                 'author',
                 'images',
             ])
@@ -45,12 +58,13 @@ class PostController extends Controller
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->latest('published_at')
-            ->limit(5)
+            ->limit(4)
             ->get();
 
         $relatedPosts = Post::query()
             ->with([
                 'category',
+                'subcategory',
                 'author',
                 'images',
             ])
@@ -77,6 +91,7 @@ class PostController extends Controller
             ->where('status', 'published')
             ->where('is_active', true)
             ->where('published_at', '>', $post->published_at)
+            ->where('published_at', '<=', now())
             ->oldest('published_at')
             ->first();
 

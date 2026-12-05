@@ -13,29 +13,10 @@ Route::get('/', [HomeController::class, 'index'])
 Route::post('/newsletter/subscribe', [NewsletterController::class, 'store'])
     ->name('newsletter.subscribe');
 
-/*
-|--------------------------------------------------------------------------
-| Search
-|--------------------------------------------------------------------------
-*/
+Route::get('/search', [SearchController::class, 'index'])->name('search');
 
-Route::get('/search', [SearchController::class, 'index'])
-    ->name('search');
-
-/*
-|--------------------------------------------------------------------------
-| Category Pages
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/{category}', [CategoryController::class, 'show'])
-    ->name('category.show');
-
-/*
-|--------------------------------------------------------------------------
-| Post Pages
-|--------------------------------------------------------------------------
-*/
-
-Route::get('/{category}/{slug}', [PostController::class, 'show'])
-    ->name('posts.show');
+Route::get('/tags/{tag}', [CategoryController::class, 'tag'])->name('tags.show');
+Route::get('/{category}', [CategoryController::class, 'show'])->name('category.show');
+Route::get('/{category}/{slug}', [CategoryController::class, 'resolve'])->name('posts.show');
+// Same two-segment path, dispatched by resolve; use posts.show for URL generation.
+Route::get('/{category}/{subcategory}/{slug}', [PostController::class, 'nested'])->name('posts.nested');

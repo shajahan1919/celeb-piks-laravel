@@ -114,9 +114,9 @@
                     @foreach($children as $subcategory)
 
                         <li class="menu-item">
-                            <a href="{{ route('category.show', [
+                            <a href="{{ route('posts.show', [
                                 'category' => $category->slug,
-                                'subcategory' => $subcategory->slug,
+                                'slug' => $subcategory->slug,
                             ]) }}">
                                 {{ $subcategory->name }}
                             </a>

@@ -3,11 +3,11 @@
     <div class="widget-newsletter newsletter-layout1 box-border-dark-1">
 
         <h2 class="title">
-            NEWSLETTER THAT MAKES YOU HUNGRY!
+            {{ \App\Models\SiteSetting::getValue('newsletter_title', 'NEWSLETTER THAT MAKES YOU HUNGRY!') }}
         </h2>
 
         <div class="sub-title">
-            Sign Up for free
+            {{ \App\Models\SiteSetting::getValue('newsletter_description', 'Sign Up for free') }}
         </div>
 
         @if(session('newsletter_success'))
@@ -47,7 +47,7 @@
                 type="submit"
                 class="axil-btn axil-btn-fill axil-btn-dark-fixed w-100 axil-btn-bold"
             >
-                Subscribe
+                {{ \App\Models\SiteSetting::getValue('newsletter_button_text', 'Subscribe') }}
                 <i class="solid-navigation"></i>
             </button>
 

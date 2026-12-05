@@ -22,6 +22,7 @@ class Post extends Model
         'slug',
         'excerpt',
         'content',
+        'content_blocks',
         'quote_text',
         'quote_author',
         'featured_image',
@@ -48,6 +49,7 @@ class Post extends Model
 
     protected $casts = [
         'published_at' => 'datetime',
+        'content_blocks' => 'array',
         'is_featured' => 'boolean',
         'is_trending' => 'boolean',
         'is_active' => 'boolean',
@@ -96,6 +98,7 @@ class Post extends Model
 
     public function getUrlAttribute(): string
     {
+        if ($this->subcategory) return route('posts.nested', ['category'=>$this->category->slug,'subcategory'=>$this->subcategory->slug,'slug'=>$this->slug]);
         return route('posts.show', [
             'category' => $this->category->slug,
             'slug' => $this->slug,

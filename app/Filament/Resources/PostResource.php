@@ -159,6 +159,32 @@ class PostResource extends Resource
                             ->columnSpanFull(),
                     ]),
 
+                Forms\Components\Section::make('Ordered Article Content')
+                    ->description('Optional. When blocks are present, they replace the legacy body, slider and quote on the public page. Copy existing content into blocks before enabling this.')
+                    ->schema([
+                        Forms\Components\Builder::make('content_blocks')->blocks([
+                            Forms\Components\Builder\Block::make('text')->schema([
+                                Forms\Components\RichEditor::make('html')->required(),
+                            ]),
+                            Forms\Components\Builder\Block::make('heading')->schema([
+                                Forms\Components\Select::make('level')->options(['h2'=>'H2','h3'=>'H3','h4'=>'H4'])->default('h3')->required(),
+                                Forms\Components\TextInput::make('text')->required(),
+                            ]),
+                            Forms\Components\Builder\Block::make('images')->schema([
+                                Forms\Components\Select::make('layout')->options(['single'=>'Full width','pair'=>'Two columns','slider'=>'Slider','gallery'=>'Gallery'])->default('single')->required(),
+                                Forms\Components\Repeater::make('items')->schema([
+                                    Forms\Components\FileUpload::make('image')->disk('r2')->directory('posts/blocks')->image()->required()->maxSize(10240),
+                                    Forms\Components\TextInput::make('alt_text')->maxLength(255),
+                                    Forms\Components\TextInput::make('caption')->maxLength(255),
+                                ])->minItems(1)->required(),
+                            ]),
+                            Forms\Components\Builder\Block::make('quote')->schema([
+                                Forms\Components\Textarea::make('text')->required(),
+                                Forms\Components\TextInput::make('author'),
+                            ]),
+                        ])->columnSpanFull()->collapsible(),
+                    ])->collapsible(),
+
                 Forms\Components\Section::make('Quote / Highlight')
                     ->schema([
                         Forms\Components\Textarea::make('quote_text')

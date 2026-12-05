@@ -1,0 +1,1 @@
+<div class="cp-image figure-holder radius-default" style="--cp-ratio:{{ $ratio }}"><a href="{{ $post->url }}"><img src="{{ media_url($post->featured_image) }}" alt="{{ $post->featured_image_alt ?: $post->title }}" loading="lazy"></a></div>

@@ -1,35 +1,36 @@
-<div class="sidebar-widget">
-                                <div class="widget-follow follow-layout1 radius-default padding-40 box-border-dark-1">
-                                    <h3 class="title h3-medium">Follow Us</h3>
-                                    <p class="description">Follow us on Social Network</p>
-                                    <div class="axil-social social-layout-1 size-small gap-12 justify-content-center">
-                                        <ul>
-                                            <li class="facebook">
-                                                <a href="https://facebook.com/" aria-label="Learn more from Facebook">
-                                                    <i class="solid-facebook2"></i>
-                                                </a>
-                                            </li>
-                                            <li class="instagram">
-                                                <a href="https://instagram.com/" aria-label="Learn more from Instagram">
-                                                    <i class="regular-instagram"></i>
-                                                </a>
-                                            </li>
-                                            <li class="mail-fast">
-                                                <a aria-label="Learn more from Mail fast" href="https://mail-fast.com/">
-                                                    <i class="regular-mail-fast"></i>
-                                                </a>
-                                            </li>
-                                            <li class="pinterest">
-                                                <a href="https://pinterest.com/" aria-label="Learn more from Pinterest">
-                                                    <i class="solid-pinterest-01"></i>
-                                                </a>
-                                            </li>
-                                            <li class="youtube">
-                                                <a href="https://youtube.com/" aria-label="Learn more from Youtube">
-                                                    <i class="solid-youtube"></i>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </div>
-                                </div>
-                            </div>
+@php
+    $profiles = [
+        ['facebook', 'Facebook', 'facebook', 'solid-facebook2', null],
+        ['instagram', 'Instagram', 'instagram', 'regular-instagram', null],
+        ['threads', 'Threads', 'mail-fast', null, '@'],
+        ['mail_fast', 'Mail Fast', 'mail-fast', 'regular-mail-fast', null],
+        ['pinterest', 'Pinterest', 'pinterest', 'solid-pinterest-01', null],
+        ['youtube', 'YouTube', 'youtube', 'solid-youtube', null],
+        ['x', 'X', 'mail-fast', null, 'X'],
+        ['linkedin', 'LinkedIn', 'facebook', null, 'in'],
+    ];
+    $profiles = array_filter($profiles, function ($profile) {
+        $url = config('social.'.$profile[0]);
+        return is_string($url) && filter_var($url, FILTER_VALIDATE_URL)
+            && in_array(strtolower((string) parse_url($url, PHP_URL_SCHEME)), ['http', 'https'], true);
+    });
+@endphp
+@if(count($profiles))
+    <div class="sidebar-widget">
+        <div class="widget-follow follow-layout1 radius-default padding-40 box-border-dark-1">
+            <h3 class="title h3-medium">Follow Us</h3>
+            <p class="description">Follow us on Social Network</p>
+            <div class="axil-social social-layout-1 size-small gap-12 justify-content-center">
+                <ul>
+                    @foreach($profiles as [$key, $label, $class, $icon, $symbol])
+                        <li class="{{ $class }}">
+                            <a href="{{ config('social.'.$key) }}" target="_blank" rel="noopener noreferrer" aria-label="Follow us on {{ $label }}">
+                                @if($icon)<i class="{{ $icon }}" aria-hidden="true"></i>@else<span aria-hidden="true">{{ $symbol }}</span>@endif
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        </div>
+    </div>
+@endif

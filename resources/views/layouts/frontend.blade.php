@@ -60,6 +60,7 @@
         href="{{ asset('assets/css/app.css') }}"
     >
 
+    <link rel="stylesheet" href="{{ asset('assets/css/celeb-patch.css') }}">
     @stack('styles')
 </head>
 
@@ -95,7 +96,12 @@
 <script src="{{ asset('assets/js/vendor/js.cookie.js') }}"></script>
 <script src="{{ asset('assets/js/vendor/jquery.style.switcher.js') }}"></script>
 
+<script src="{{ asset('assets/js/vendor/resize-sensor.min.js') }}"></script>
+<script src="{{ asset('assets/js/vendor/theia-sticky-sidebar.min.js') }}"></script>
+<script src="{{ asset('assets/js/vendor/jquery.mb.YTPlayer.min.js') }}"></script>
 <script src="{{ asset('assets/js/app.js') }}"></script>
+<script src="{{ asset('assets/js/celeb-patch.js') }}"></script>
+
 
 @stack('scripts')
 

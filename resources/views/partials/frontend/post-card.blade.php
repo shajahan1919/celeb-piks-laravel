@@ -17,7 +17,7 @@
 <div class="{{ $column ?? 'col-lg-4 col-md-6' }}">
 
     <div
-        class="post-box-layout4 box-border-dark-1 radius-default padding-20 {{ $background }} box-shadow-large shadow-style-2 transition-default"
+        class="{{ ($compact ?? false) ? 'post-box-layout6' : 'post-box-layout4' }} box-border-dark-1 radius-default padding-20 {{ $background }} box-shadow-large shadow-style-2 transition-default"
     >
 
         <div class="figure-holder radius-default">
@@ -70,7 +70,7 @@
 
             </h3>
 
-            @if($post->excerpt)
+            @if($post->excerpt && !($compact ?? false))
 
                 <p class="entry-description color-dark-1-fixed">
 

@@ -33,6 +33,8 @@ class HomepageConfiguration extends Page implements HasForms
     public function mount(): void
     {
         $this->form->fill([
+            'sidebar_banner_id' => $this->setting('sidebar_banner_id'),
+            'instagram_images' => $this->setting('instagram_images', []),
             'homepage_enabled' => $this->setting(
                 'homepage_enabled',
                 true
@@ -127,9 +129,6 @@ class HomepageConfiguration extends Page implements HasForms
                 'Follow Me'
             ),
 
-            'instagram_url' => $this->setting(
-                'instagram_url'
-            ),
 
             'default_section_posts' => $this->setting(
                 'homepage_default_section_posts',
@@ -179,6 +178,7 @@ class HomepageConfiguration extends Page implements HasForms
     {
         return $form
             ->schema([
+                Forms\Components\Select::make('sidebar_banner_id')->label('Article sidebar advertisement')->options(fn () => \App\Models\Banner::query()->orderBy('title')->pluck('title','id'))->searchable(),
 
                 Forms\Components\Section::make(
                     'Homepage Status'
@@ -432,12 +432,22 @@ class HomepageConfiguration extends Page implements HasForms
                             ->label('Button Text')
                             ->default('Follow Me'),
 
-                        Forms\Components\TextInput::make(
-                            'instagram_url'
-                        )
-                            ->label('Instagram URL')
-                            ->url()
-                            ->maxLength(500),
+                        Forms\Components\Placeholder::make('instagram_profile')
+                            ->label('Follow Me profile URL')
+                            ->content(fn () => config('social.instagram') ?: 'Set SOCIAL_INSTAGRAM_URL in .env'),
+
+                        Forms\Components\Repeater::make('instagram_images')
+                            ->label('Instagram posts')
+                            ->schema([
+                                Forms\Components\FileUpload::make('image')
+                                    ->disk('r2')->directory('instagram')->image()->required(),
+                                Forms\Components\TextInput::make('url')
+                                    ->label('Instagram post URL')->url()->required()->maxLength(500)
+                                    ->helperText('Paste the link to the individual Instagram post or reel.'),
+                                Forms\Components\TextInput::make('alt')->label('Image description')->maxLength(255),
+                            ])
+                            ->reorderable()->maxItems(4)->addActionLabel('Add Instagram post')
+                            ->columnSpanFull(),
 
                     ])
                     ->columns(2),
@@ -530,7 +540,9 @@ class HomepageConfiguration extends Page implements HasForms
                 'slider_autoplay_speed',
             ];
 
-            if (in_array($key, $booleanKeys, true)) {
+            if ($key === 'instagram_images') {
+                $type = 'json';
+            } elseif (in_array($key, $booleanKeys, true)) {
                 $type = 'boolean';
             } elseif (in_array($key, $integerKeys, true)) {
                 $type = 'integer';

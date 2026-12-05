@@ -1,6 +1,7 @@
 <footer class="footer footer1">
 
-    <div class="footer-top">
+    @if(count(\App\Models\SiteSetting::getValue('instagram_images', []) ?: []) && (!request()->routeIs('home') || \App\Models\SiteSetting::getValue('homepage_show_instagram', true)))
+<div class="footer-top">
 
         <div class="container">
 
@@ -9,7 +10,7 @@
                 <div class="section-heading">
 
                     <h2 class="title">
-                        Follow Us On Instagram
+                        {{ \App\Models\SiteSetting::getValue('instagram_title', 'Follow Us On Instagram') }}
                     </h2>
 
                 </div>
@@ -17,30 +18,17 @@
                 <div class="instagram-wrap-layout1">
 
                     @php
-                        $instagram = \App\Models\SocialLink::query()
-                            ->where('platform', 'instagram')
-                            ->where('is_active', true)
-                            ->orderBy('sort_order')
-                            ->first();
+                        $instagramProfile = trim((string) config('social.instagram'));
                     @endphp
-
-                    <a
-                        target="_blank"
-                        href="{{ $instagram?->url ?? '#' }}"
-                        class="follow-btn"
-                    >
-                        Follow Us
-                        <i class="solid-navigation"></i>
-                    </a>
+                    @if(filter_var($instagramProfile, FILTER_VALIDATE_URL) && in_array(parse_url($instagramProfile, PHP_URL_SCHEME), ['http', 'https'], true))
+                        <a target="_blank" rel="noopener noreferrer" href="{{ $instagramProfile }}" class="follow-btn">
+                            {{ \App\Models\SiteSetting::getValue('instagram_button_text', 'Follow Us') }}
+                            <i class="solid-navigation"></i>
+                        </a>
+                    @endif
 
                     @php
-                        $instagramPosts = \App\Models\Post::query()
-                            ->where('status', 'published')
-                            ->where('is_active', true)
-                            ->whereNotNull('featured_image')
-                            ->latest('published_at')
-                            ->limit(4)
-                            ->get();
+                        $instagramPosts = \App\Models\SiteSetting::getValue('instagram_images', []);
                     @endphp
 
                     <div class="row g-3">
@@ -65,25 +53,19 @@
                                     class="instagram-box-layout1 box-border-light-1-fixed padding-20 pxy-xs-10 radius-default {{ $background }}"
                                 >
 
-                                    <div class="figure-holder radius-default">
+                                    <div class="figure-holder radius-default" style="aspect-ratio:1;overflow:hidden">
 
                                         <a
-                                            href="{{ route(
-                                                'posts.show',
-                                                [
-                                                    'category' => $instagramPost->category->slug,
-                                                    'slug' => $instagramPost->slug
-                                                ]
-                                            ) }}"
-                                            class="link-wrap img-height-100"
+                                            href="{{ $instagramPost['url'] ?? '#' }}" target="_blank" rel="noopener noreferrer"
+                                            class="link-wrap img-height-100" style="display:block;width:100%;height:100%"
                                         >
 
                                             <img
                                                 width="300"
                                                 height="300"
-                                                src="{{ media_url($instagramPost->featured_image) }}"
-                                                alt="{{ $instagramPost->featured_image_alt ?: $instagramPost->title }}"
-                                                loading="lazy"
+                                                src="{{ media_url($instagramPost['image'] ?? null) }}"
+                                                alt="{{ $instagramPost['alt'] ?? 'Instagram image' }}"
+                                                loading="lazy" style="display:block;width:100%;height:100%;object-fit:cover"
                                             >
 
                                         </a>
@@ -106,7 +88,8 @@
 
     </div>
 
-    <div class="footer-bottom">
+    @endif
+<div class="footer-bottom">
 
         <div class="container">
 

@@ -1,10 +1,10 @@
 @extends('layouts.frontend')
 
-@section('title', 'News & Gossip | CELEBPIKS')
+@section('title', ($archiveTitle ?? $category?->name ?? 'Search') . ' | CELEBPIKS')
 
 @section(
     'meta_description',
-    'Latest celebrity news, gossip and entertainment stories from CELEBPIKS.'
+    $category?->seo_description ?: ($category?->description ?: 'Latest stories from CELEBPIKS.')
 )
 
 @section('content')
@@ -32,7 +32,7 @@
                             class="breadcrumb-item active"
                             aria-current="page"
                         >
-                            News & Gossip
+                            {{ $archiveTitle ?? $category?->name ?? 'Search' }}
                         </li>
 
                     </ol>
@@ -65,7 +65,7 @@
 
                             <div class="col-12 post-item">
 
-                                <div class="post-box-layout20 box-border-dark-1 radius-default padding-20 figure-scale-animation bg-color-scandal box-shadow-large shadow-style-2 transition-default">
+                                <div class="post-box-layout20 box-border-dark-1 radius-default padding-20 figure-scale-animation {{ ['bg-color-scandal', 'bg-color-mimosa', 'bg-color-selago', 'bg-color-old-lace'][$index % 4] }} box-shadow-large shadow-style-2 transition-default">
 
 
                                     <div class="figure-holder radius-default">
@@ -124,9 +124,6 @@
                         @endforelse
 
                     </div>
-</div>
-                      
-                    </div>
 
                     
                     {{-- Pagination --}}
@@ -134,7 +131,7 @@
 
                         <div class="mt-5">
 
-                            {{ $posts->links() }}
+                            {{ $posts->links('pagination::bootstrap-5') }}
 
                         </div>
 

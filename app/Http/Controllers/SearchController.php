@@ -25,8 +25,8 @@ class SearchController extends Controller
             ->where('is_active', true)
             ->where(function ($query) {
                 $query
-                    ->whereNull('published_at')
-                    ->orWhere('published_at', '<=', now());
+                    ->whereNotNull('published_at')
+                    ->where('published_at', '<=', now());
             });
 
         if ($search !== '') {

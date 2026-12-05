@@ -19,7 +19,27 @@ class CategoryController extends Controller
      * - Search filtering
      * - Pagination
      */
-    public function show(Request $request, string $category)
+    public function resolve(Request $request, string $category, string $slug)
+    {
+        $parent = Category::where('slug', $category)->where('is_active', true)->firstOrFail();
+        if ($parent->subcategories()->where('slug', $slug)->where('is_active', true)->exists()) {
+            return $this->show($request, $category, $slug);
+        }
+        return app(PostController::class)->show($category, $slug);
+    }
+
+    public function tag(Request $request, string $tag)
+    {
+        $tagModel = Tag::where('slug', $tag)->firstOrFail();
+        $posts = Post::with(['category','subcategory','author','images','tags'])
+            ->whereHas('category', fn($q) => $q->where('is_active', true))
+            ->whereHas('tags', fn($q) => $q->where('tags.id', $tagModel->id))
+            ->where('status','published')->where('is_active',true)
+            ->where('published_at','<=',now())->latest('published_at')->paginate(12)->withQueryString();
+        return view('news.index', ['category'=>null,'posts'=>$posts,'archiveTitle'=>$tagModel->name,'categories'=>Category::where('is_active',true)->get(),'tags'=>Tag::all()]);
+    }
+
+    public function show(Request $request, string $category, ?string $subcategory = null)
     {
         /*
          * Find the requested category.
@@ -41,6 +61,15 @@ class CategoryController extends Controller
             ->firstOrFail();
 
 
+        if ($request->filled('tag')) {
+            $tag = Tag::where('slug', $request->input('tag'))->firstOrFail();
+            return redirect()->route('tags.show', ['tag'=>$tag->slug], 301);
+        }
+        if ($request->filled('subcategory') && !$subcategory) {
+            $sub = $categoryModel->subcategories()->where('slug',$request->input('subcategory'))->where('is_active',true)->firstOrFail();
+            return redirect()->route('posts.show', array_merge($request->except('subcategory'), ['category'=>$category,'slug'=>$sub->slug]), 301);
+        }
+        $sub = $subcategory ? $categoryModel->subcategories()->where('slug',$subcategory)->where('is_active',true)->firstOrFail() : null;
         /*
          * Start building the post query.
          */
@@ -57,11 +86,12 @@ class CategoryController extends Controller
             ->where('is_active', true)
             ->where(function ($query) {
                 $query
-                    ->whereNull('published_at')
-                    ->orWhere('published_at', '<=', now());
+                    ->whereNotNull('published_at')
+                    ->where('published_at', '<=', now());
             });
 
 
+        if ($sub) $postsQuery->where('subcategory_id', $sub->id);
         /*
          * Subcategory filter.
          *
@@ -165,8 +195,8 @@ class CategoryController extends Controller
                         ->where('is_active', true)
                         ->where(function ($query) {
                             $query
-                                ->whereNull('published_at')
-                                ->orWhere('published_at', '<=', now());
+                                ->whereNotNull('published_at')
+                                ->where('published_at', '<=', now());
                         });
                 },
             ])
@@ -196,6 +226,7 @@ class CategoryController extends Controller
          */
         return view('news.index', [
             'category' => $categoryModel,
+            'archiveTitle' => $sub?->name ?? $categoryModel->name,
             'posts' => $posts,
             'categories' => $categories,
             'tags' => $tags,
