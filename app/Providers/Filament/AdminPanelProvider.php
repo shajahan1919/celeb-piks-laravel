@@ -26,6 +26,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(\App\Filament\Pages\Auth\MyProfile::class, isSimple: false)
             ->colors([
                 'primary' => Color::Amber,
             ])
