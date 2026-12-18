@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('title', \App\Models\SiteSetting::getValue('homepage_meta_title', 'CELEBPIKS | Celebrity News, Entertainment & Trending Stories'))
+@section('title', filled(\App\Models\SiteSetting::getValue('homepage_meta_title')) ? \App\Models\SiteSetting::getValue('homepage_meta_title') : 'CELEBPIKS | Celebrity News, Entertainment & Trending Stories')
 
 @section(
     'meta_description',

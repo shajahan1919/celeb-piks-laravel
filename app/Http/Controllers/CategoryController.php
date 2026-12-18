@@ -227,6 +227,7 @@ class CategoryController extends Controller
         return view('news.index', [
             'category' => $categoryModel,
             'archiveTitle' => $sub?->name ?? $categoryModel->name,
+            'seoTitle' => $sub ? $sub->seo_title : $categoryModel->seo_title,
             'posts' => $posts,
             'categories' => $categories,
             'tags' => $tags,

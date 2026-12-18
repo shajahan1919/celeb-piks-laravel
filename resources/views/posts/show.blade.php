@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('title', $post->seo_title ?: $post->title)
+@section('title', filled($post->seo_title) ? $post->seo_title : $post->title)
 
 @section(
     'meta_description',

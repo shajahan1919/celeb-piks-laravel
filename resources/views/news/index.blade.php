@@ -1,6 +1,6 @@
 @extends('layouts.frontend')
 
-@section('title', ($archiveTitle ?? $category?->name ?? 'Search') . ' | CELEBPIKS')
+@section('title', filled($seoTitle ?? null) ? $seoTitle : (($archiveTitle ?? $category?->name ?? 'Search') . ' | CELEBPIKS'))
 
 @section(
     'meta_description',
